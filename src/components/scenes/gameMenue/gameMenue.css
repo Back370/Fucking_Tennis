@@ -1,0 +1,8 @@
+.gameModeBtn{
+    background-color: gray;
+    padding: 30px 40px;
+}
+
+.activeBtn{
+    background-color: orange;
+}
