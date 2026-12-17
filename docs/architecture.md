@@ -38,7 +38,7 @@ Fucking_Tennis/
     │   ├── headInput.tsx          ← HeadInputProvider
     │   ├── useHeadInput.ts        ← HeadInputContext / useHeadInput / useHeadEvent
     │   ├── cameraInput.ts         ← MediaPipe で頭を検出する
-    │   └── keyboardInput.ts       ← カメラが使えないときのキーボード入力 (こと)
+    │   └── keyboardInput.ts       ← カメラが使えないときのキーボード入力
     ├── settings/                  ← 音量・SE の設定。§8
     │   ├── settings.tsx           ← SettingsProvider
     │   └── useSettings.ts         ← Settings 型 / SettingsContext / useSettings
@@ -76,9 +76,9 @@ Fucking_Tennis/
 | `/gameMenue` | `GameMenue` | 試合選択 | 登録済 |
 | `/game` | `Game` | ゲーム | 登録済 |
 | `/setting` | `Setting` | 設定 | 登録済 |
-| 未定 | `Result` | リザルト | **未登録** (コンポーネントのみ) |
+| `/result` | `Result` | リザルト | **未登録** (M1 で石原が登録) |
 
-`/game` → リザルトへ移るとき、結果 (試合クリア / ゲームオーバーとその理由)・スコアを渡す方法 (URL / state / Context) は未定 (こと が M1 で決める)。
+`/game` → リザルトへ移るとき、結果 (試合クリア / ゲームオーバーとその理由)・スコアは router の state で `ResultState` を渡す ([`task_split.md`](task_split.md) §7.13 / §7.14)。
 
 ---
 
@@ -105,7 +105,7 @@ Fucking_Tennis/
 
 ## 6. 入力 (画像認識) のインターフェース
 
-画像認識 (遠藤) とキーボード (こと) は、**同じ形**のデータを画面に渡す。画面はどちらから来た入力かを気にしない。
+画像認識とキーボード (どちらも遠藤) は、**同じ形**のデータを画面に渡す。画面はどちらから来た入力かを気にしない。
 
 ### 6.1 検出の仕方
 
@@ -175,9 +175,9 @@ export const useHeadEvent: (listener: (event: HeadEvent) => void) => void
 
 ### 6.4 カメラが使えないときの入力 (キーボード)
 
-- 担当: **こと** (`src/recognition/keyboardInput.ts`)
+- 担当: **遠藤** (`src/recognition/keyboardInput.ts`)。2026-12-17 に こと から付け替えた
 - §6.2 と同じ `HeadInput` の形で出す
-- キーの割り当てと、カメラとの切り替え方 (カメラが使えないときだけ / 開発中は常に使える、など) は こと が決める
+- キーの割り当てと、カメラとの切り替え方 (カメラが使えないときだけ / 開発中は常に使える、など) は 遠藤 が決める
 - 案: `↑` `↓` を押している間ネットが上下する / キーを離したら `move` を出す / `←` `→` で `shake` / `Enter` で `nod`
 
 ---
@@ -255,7 +255,7 @@ export const SettingsProvider: (props: { children: React.ReactNode }) => React.J
 - **保存しない**。リロードすると初期値に戻る (localStorage はベストスコアのみ、[`spec.md`](spec.md) §6)
 - 音を鳴らす側は `useSettings()` の値を読んで音量と SE のオン・オフを決める
 - 画面の部品 (音量スライダー・SE の切り替え・ルールボタン) は `UIs/settingPanel` にまとめ、設定画面とポーズモーダルの両方から使う
-- `SettingsProvider` と `HeadInputProvider` で App を包むのは こと (`main.tsx` で包む)
+- `main.tsx` で App を包む。`HeadInputProvider` は遠藤、`SettingsProvider` は石原が、こと に予告して入れる
 
 ---
 
@@ -270,3 +270,4 @@ export const SettingsProvider: (props: { children: React.ReactNode }) => React.J
 | 2026-12-14 | クラス名の頭に画面名・部品名を付ける | CSS が全画面で1つにまとまり、同じ名前がぶつかるため |
 | 2026-12-14 | 音量・SE は Context で共有し、保存しない | 設定画面とポーズで同じ値を使う。保存はベストスコアのみと決めている |
 | 2026-12-14 | 画面比率は 4:3 の横長 | 企画書の「3：4」は書き方が逆だった |
+| 2026-12-17 | ゲーム画面 → リザルトの結果は router の state で渡す | リロードで消えてよい一時的な値で、Context を足すほどではない |

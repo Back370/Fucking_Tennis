@@ -213,6 +213,9 @@
 | 2026-12-14 | 画面比率は 4:3 の横長のまま | [`architecture.md`](architecture.md) §5 |
 | 2026-12-14 | `className` の命名と状態クラス | [`architecture.md`](architecture.md) §7 |
 | 2026-12-14 | 音量・SE 設定の持ち方 (React Context で共有、保存しない) | [`architecture.md`](architecture.md) §8 |
+| 2026-12-17 | 各メンバーが使える時間は 5 時間ずつ。キーボードで遊べるスコアアタックを MVP とし、残りは時間が残ったら足す | [`milestones.md`](milestones.md) §1 M1 |
+| 2026-12-17 | キーボード入力・練習画面・首振りの組み込みを こと → 遠藤、リザルト画面・ポーズモーダルを こと → 石原 に付け替え | [`milestones.md`](milestones.md) §0.2 / [`task_split.md`](task_split.md) §1〜2 |
+| 2026-12-17 | ゲーム画面 → リザルトの結果とスコアは router の state で渡す | [`architecture.md`](architecture.md) §3 |
 
 ---
 
