@@ -1,0 +1,85 @@
+/* 画像認識の検証画面 (debug.tsx) だけで読み込む */
+body {
+  margin: 0;
+  font-family: sans-serif;
+  background: #222;
+  color: #eee;
+}
+.debugScene {
+  display: flex;
+  gap: 16px;
+  padding: 16px;
+}
+.debugVideoArea {
+  position: relative;
+  width: 640px;
+  /* 鏡のように見えるよう左右反転する (判定には反転していない映像を使う) */
+  transform: scaleX(-1);
+}
+.debugVideo,
+.debugCanvas {
+  display: block;
+  width: 100%;
+}
+.debugCanvas {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+}
+.debugPanel {
+  flex: 1;
+}
+.debugNetArea {
+  position: relative;
+  width: 60px;
+  height: 200px;
+  background: #444;
+}
+.debugNet {
+  position: absolute;
+  bottom: 0;
+  width: 100%;
+  background: #fff;
+}
+.debugMoveRange {
+  position: absolute;
+  right: -12px;
+  width: 8px;
+  background: #f80;
+}
+.debugMeter {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 8px 0;
+}
+.debugMeterLabel {
+  width: 100px;
+}
+.debugMeterBar {
+  position: relative;
+  width: 240px;
+  height: 16px;
+  background: #444;
+}
+.debugMeterLine {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: #888;
+}
+.debugMeterLine.isOn {
+  background: #f44;
+}
+.debugMeterValue {
+  position: absolute;
+  top: -2px;
+  bottom: -2px;
+  width: 4px;
+  margin-left: -2px;
+  background: #0f8;
+}
+.debugEventList {
+  font-family: monospace;
+}
