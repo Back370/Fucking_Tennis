@@ -124,11 +124,11 @@
 
 こと のゲーム画面がこれを使うので、**最初に PR にする**。
 
-- [ ] `src/recognition/types.ts` に [`architecture.md`](architecture.md) §6.2 の型を置く — 15分 (IN-04)
-- [ ] `keyboardInput.ts`: `↑` `↓` を押している間ネットが上下し、キーを離したら `move` を出す — 45分 (IN-04)
-- [ ] `keyboardInput.ts`: `←` `→` で `shake`、`Enter` で `nod` を出す — 15分 (IN-04)
-- [ ] `headInput.tsx` / `useHeadInput.ts`: `HeadInputProvider` / `useHeadInput` / `useHeadEvent` — 25分 (IN-04)
-- [ ] `main.tsx` で App を `HeadInputProvider` で包む (こと に予告) — 5分
+- [x] `src/recognition/types.ts` に [`architecture.md`](architecture.md) §6.2 の型を置く — 15分 (IN-04)
+- [x] `keyboardInput.ts`: `↑` `↓` を押している間ネットが上下し、キーを離したら `move` を出す — 45分 (IN-04)
+- [x] `keyboardInput.ts`: `←` `→` で `shake`、`Enter` で `nod` を出す — 15分 (IN-04)
+- [x] `headInput.tsx` / `useHeadInput.ts`: `HeadInputProvider` / `useHeadInput` / `useHeadEvent` — 25分 (IN-04)
+- [x] `main.tsx` で App を `HeadInputProvider` で包む (こと に予告) — 5分
 
 #### 石原 — 設定画面とリザルト画面 (約 2.6h)
 
@@ -156,10 +156,10 @@
 
 #### 遠藤 (約 2.75h)
 
-- [ ] `@mediapipe/tasks-vision` を追加し (全員に共有)、Face Landmarker でカメラ映像から頭の座標が取れる — 75分 (IN-02)
-- [ ] 頭の上下の位置を、ネットの高さ (0〜1) に変換して `getNetHeight()` で返す — 40分 (IN-02)
-- [ ] 1回の動きの終わりに `move` (`ratio`) を出す ([`architecture.md`](architecture.md) §6.3) — 40分 (IN-03)
-- [ ] カメラを拒否された / ないときは `status: 'unavailable'` にしてキーボードに切り替える — 10分 (IN-04)
+- [x] `@mediapipe/tasks-vision` を追加し (全員に共有)、Face Landmarker でカメラ映像から頭の座標が取れる — 75分 (IN-02)
+- [x] 頭の上下の位置を、ネットの高さ (0〜1) に変換して `getNetHeight()` で返す — 40分 (IN-02)
+- [x] 1回の動きの終わりに `move` (`ratio`) を出す ([`architecture.md`](architecture.md) §6.3) — 40分 (IN-03)
+- [x] カメラを拒否された / ないときは `status: 'unavailable'` にしてキーボードに切り替える — 10分 (IN-04)
 
 - [ ] (全員) カメラで 1 ゲーム通しで遊べることを確認した
 
@@ -180,7 +180,7 @@ M1 (と M2) が通ってから、**上から順に**着手する。1 つ終え�
   - [ ] 遠藤: セリフを `nod` (`Enter`) で 1 つずつ進め、最後に選択画面へ戻る — 40分 (PR-01 / PR-03)
   - [ ] 遠藤: 練習画面でネットを動かせる — 20分 (PR-02)
 - [ ] **首振り・うなずき** (完成条件 #2)
-  - [ ] 遠藤: 頭の向きから `shake` / `nod` を出す — 90分 (IN-01)
+  - [x] 遠藤: 頭の向きから `shake` / `nod` を出す — 90分 (IN-01)
   - [ ] 遠藤: 選択画面を `shake` で選び `nod` で決める — 30分 (MN-02)
 - [ ] **次の試合と難易度** (完成条件 #6 の後半。先に spec §8-6 を決める)
   - [ ] こと: 何試合目かを持ち、リザルトから次の試合へ進む — 30分 (RS-03)
