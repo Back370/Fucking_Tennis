@@ -1,0 +1,30 @@
+.menue {
+    display: flex;
+}
+
+.practiceWrapper {
+    position: relative;
+    width: 1700px;
+}
+
+.practiceWrapper img {
+    width: 100%;
+    display: block;
+    content: url("/src/assets/image/practice.png");
+    transition: all 0.1s;
+    pointer-events: none;
+}
+
+.practiceWrapper:hover img {
+    content: url("/src/assets/image/practice-ta.png");
+    transform: scale(1.05);
+}
+
+.practiceHitbox {
+    position: absolute;
+    inset: 0;
+    background-color: transparent;
+    mask-image: url("/src/assets/image/practice.png");
+    mask-size: 100% 100%;
+    mask-repeat: no-repeat;
+}
