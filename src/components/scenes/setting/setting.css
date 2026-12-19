@@ -1,0 +1,34 @@
+.volumeSlider {
+    appearance: none;
+    -webkit-appearance: none;
+
+    width: 400px;
+    height: 40px;
+    background: #ccc;
+    border-radius: 5px;
+    transform: translate(270px, 50px);
+}
+
+.volumeText{
+    font-size: 30px;
+    transform: translate(100px, 90px);
+}
+
+.volumeSlider::-webkit-slider-thumb {
+    appearance: none;
+    -webkit-appearance: none;
+
+    width: 30px;
+    height: 60px;
+    background: #333;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+.volumeSlider::-moz-range-thumb {
+    width: 20px;
+    height: 40px;
+    border-radius: 5px;
+    background: #333;
+    cursor: pointer;
+}

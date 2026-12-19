@@ -8,7 +8,7 @@
 }
 
 .practiceWrapper img {
-    width: 100%;
+    width: 100%;/*もとは100%*/
     display: block;
     content: url("/src/assets/image/practice.png");
     transition: all 0.1s;
