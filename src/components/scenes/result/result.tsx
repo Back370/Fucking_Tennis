@@ -37,14 +37,27 @@ export const Result = () => {
             : winner === 'A'
                 ? { src: winText, alt: 'WIN' }
                 : { src: loseText, alt: 'LOSE' }
+    // ゲーム中に最高スコアを上回ると bestScore も同じ値に更新されるので、等しければ更新したとみなす
+    // (前の最高スコアとちょうど同じ点だったときも出てしまうが、ResultState に前の値がないので見分けられない)
+    const isNewBest = score > 0 && score === bestScore
 
     return (
         <div className="resultScene">
             <h1 className="resultTitle">
                 <img className="resultTitleImage" src={resultText.src} alt={resultText.alt} />
             </h1>
-            <p className="resultScoreText">スコア: {score}</p>
-            <p className="resultBestScoreText">最高スコア: {bestScore}</p>
+            <div className="resultScoreCard">
+                <div className="resultScoreItem">
+                    <p className="resultScoreLabel">スコア</p>
+                    <p className="resultScoreValue">{score}</p>
+                </div>
+                <div className="resultScoreDivider" />
+                <div className="resultScoreItem">
+                    <p className="resultScoreLabel">最高スコア</p>
+                    <p className="resultScoreValue">{bestScore}</p>
+                </div>
+            </div>
+            {isNewBest && <p className="resultNewBest">ベスト更新！</p>}
             <div className="resultButtons">
                 {/* /game に移るとゲーム画面が作り直されるので、最初から遊び直せる */}
                 <Link to="/game" replace className="resultRetryBtn">

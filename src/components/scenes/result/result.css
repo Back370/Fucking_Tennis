@@ -1,18 +1,33 @@
-.resultScene {
-  display: flex;
-  width: 100%;
-  height: 100%;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 16px;
-  color: #fff;
-  text-align: center;
+/*
+ * リザルト画面 (Figma「リザルト画面 UI案」の案A 王道センター)
+ * 寸法は 1024×768 の案を、画面の幅に対する割合 (cqw) に直している。
+ * 1024px のとき 1cqw = 10.24px。
+ */
+
+@font-face {
+  font-family: 'CP and U-Fo';
+  src: url('../../../assets/CP and U-Fo.ttf') format('truetype');
+  font-display: swap;
 }
 
+.resultScene {
+  --resultDark: #5a0b0b;
+
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  container-type: size;
+  font-family: 'CP and U-Fo', sans-serif;
+  color: var(--resultDark);
+}
+
+/* 結果文字の画像は上下に余白があるので、上にはみ出させて文字を画面の上のほうに置く */
 .resultTitle {
-  margin: 0;
-  width: 60%;
+  position: absolute;
+  top: -6.84cqw;
+  left: 14.84cqw;
+  width: 70.31cqw;
 }
 
 .resultTitleImage {
@@ -20,21 +35,91 @@
   width: 100%;
 }
 
-.resultScoreText,
-.resultBestScoreText {
-  font-size: 20px;
+.resultScoreCard {
+  position: absolute;
+  top: 36.33cqw;
+  left: 18.75cqw;
+  display: flex;
+  align-items: center;
+  width: 62.5cqw;
+  padding: 2.34cqw 0;
+  border: 0.78cqw solid var(--resultDark);
+  border-radius: 3.13cqw;
+  background-color: #fffdf0;
+  box-shadow: 0 0.98cqw 0 var(--resultDark);
+}
+
+.resultScoreItem {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.39cqw;
+}
+
+.resultScoreLabel {
+  font-size: 2.73cqw;
+  color: #9a5a2a;
+}
+
+.resultScoreValue {
+  font-size: 7.03cqw;
+  line-height: 1;
+}
+
+.resultScoreDivider {
+  width: 0.59cqw;
+  height: 10.74cqw;
+  border-radius: 0.29cqw;
+  background-color: #e8d9b0;
+}
+
+.resultNewBest {
+  position: absolute;
+  top: 32.23cqw;
+  left: 71.29cqw;
+  padding: 0.78cqw 1.95cqw;
+  border: 0.49cqw solid var(--resultDark);
+  border-radius: 999px;
+  background-color: #ff4d4d;
+  color: #fff;
+  font-size: 2.54cqw;
+  rotate: -10deg;
 }
 
 .resultButtons {
+  position: absolute;
+  top: 60.35cqw;
+  right: 0;
+  left: 0;
   display: flex;
-  gap: 16px;
+  justify-content: center;
+  gap: 3.13cqw;
 }
 
 .resultRetryBtn,
 .resultMenuBtn {
-  padding: 10px 20px;
-  border: 2px solid currentColor;
-  border-radius: 8px;
-  color: inherit;
+  padding: 1.37cqw 3.52cqw;
+  border: 0.59cqw solid var(--resultDark);
+  border-radius: 999px;
+  box-shadow: 0 0.59cqw 0 var(--resultDark);
+  color: var(--resultDark);
+  font-size: 3.13cqw;
   text-decoration: none;
+  transition: translate 0.1s, box-shadow 0.1s;
+}
+
+/* WIN の文字と同じ、上半分が明るい黄色の 2 色塗り */
+.resultRetryBtn {
+  background: linear-gradient(to bottom, #fff8b0 48%, #ffee66 52%);
+}
+
+.resultMenuBtn {
+  background-color: #fff;
+}
+
+.resultRetryBtn:hover,
+.resultMenuBtn:hover {
+  translate: 0 0.29cqw;
+  box-shadow: 0 0.29cqw 0 var(--resultDark);
 }
