@@ -1,23 +1,34 @@
-import { Link } from 'react-router-dom'
-import './gameMenu.css'
-import { useState } from 'react'
+import { Link } from "react-router-dom";
+import "./gameMenu.css";
+import { useState } from "react";
 
-type GameMode = "singles" | "doubles"
+type GameMode = "singles" | "doubles";
 
-export const GameMenu =()=>{
-    const [gameMode,setGameMode]=useState<GameMode>("singles");
-    
-    return(
-        <>
-        <Link to="/menu">戻る</Link>
-        
-        <div className={`gameModeBtn ${gameMode=="singles"&&"activeBtn"}`}
-         onClick={()=> setGameMode("singles")}>シングルス</div>
+export const GameMenu = () => {
+    const [gameMode, setGameMode] = useState<GameMode>("singles");
 
-        <div className={`gameModeBtn ${gameMode=="doubles"&&"activeBtn"}`}
-         onClick={()=> setGameMode("doubles")}>ダブルス</div>
+    return (
+        <div className="gameMenu">
+            <div className="backWrapper">
+                <img src="/src/assets/image/back.png" />
+                <Link to="/menu" className="backHitbox"></Link>
+            </div>
 
-        <Link to="/game">ゲームスタート</Link>
-        </>
-    )
-}
+            <div
+                className="singlesWrapper"
+                onClick={() => setGameMode("singles")}
+            >
+                <img src="/src/assets/image/singles.png" />
+                <Link to="/game" className="singlesHitbox"></Link>
+            </div>
+
+            <div
+                className="doublesWrapper"
+                onClick={() => setGameMode("doubles")}
+            >
+                <img src="/src/assets/image/doubles.png" />
+                <Link to="/game" className="doublesHitbox"></Link>
+            </div>
+        </div>
+    );
+};
