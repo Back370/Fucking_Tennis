@@ -10,16 +10,18 @@ import { Result } from './components/scenes/result/result'
 
 function App() {
   return (
-    <div className='field'>
-      <Routes>
-        <Route path='/' element={<Title />} />
-        <Route path='/menu' element={<Menu />} />
-        <Route path='/setting' element={<Setting />} />
-        <Route path='/game' element={<Game />} />
-        <Route path='/gameMenu' element={<GameMenu />} />
-        <Route path='/practice' element={<Practice />} />
-        <Route path='/result' element={<Result />} />
-      </Routes>
+    <div className='body'>
+      <div className='field'>
+        <Routes>
+          <Route path='/' element={<Title />} />
+          <Route path='/menu' element={<Menu />} />
+          <Route path='/setting' element={<Setting />} />
+          <Route path='/game' element={<Game />} />
+          <Route path='/gameMenu' element={<GameMenu />} />
+          <Route path='/practice' element={<Practice />} />
+          <Route path='/result' element={<Result />} />
+        </Routes>
+      </div>
     </div>
   )
 }
