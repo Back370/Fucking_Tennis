@@ -45,9 +45,15 @@ export const Result = () => {
             </h1>
             <p className="resultScoreText">スコア: {score}</p>
             <p className="resultBestScoreText">最高スコア: {bestScore}</p>
-            <Link to="/menu" className="resultMenuBtn">
-                メニューへ戻る
-            </Link>
+            <div className="resultButtons">
+                {/* /game に移るとゲーム画面が作り直されるので、最初から遊び直せる */}
+                <Link to="/game" replace className="resultRetryBtn">
+                    もう一回遊ぶ
+                </Link>
+                <Link to="/menu" className="resultMenuBtn">
+                    メニューへ戻る
+                </Link>
+            </div>
         </div>
     )
 }

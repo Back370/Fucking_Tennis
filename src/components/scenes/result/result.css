@@ -25,6 +25,12 @@
   font-size: 20px;
 }
 
+.resultButtons {
+  display: flex;
+  gap: 16px;
+}
+
+.resultRetryBtn,
 .resultMenuBtn {
   padding: 10px 20px;
   border: 2px solid currentColor;
