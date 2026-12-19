@@ -1,0 +1,71 @@
+.volumeSlider{
+    position: absolute;
+    left: 55vh;
+    top: 32vh;
+    appearance: none;
+    -webkit-appearance: none;
+    width: 60vh;
+    height: 5vh;
+    background: #ccc;
+    border-radius: 5;
+}
+
+.volumeText{
+    position: absolute;
+    left: 13vh;
+    top: 30vh;
+    font-size: 6vh;
+}
+
+.volumeSlider::-webkit-slider-thumb{
+    appearance: none;
+    -webkit-appearance: none;
+
+    width: 4vh;
+    height: 8vh;
+    background: #333;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+.volumeSlider::-moz-range-thumb{
+    width: 4vh;
+    height: 8vh;
+    border-radius: 5px;
+    background: #333;
+    cursor: pointer;
+}
+
+.modal{
+    position: fixed;
+    inset: 0;
+    background-color: rgba(0, 0, 0, 0.3);
+}
+
+.modalContent{
+    position: absolute;
+    left: 13vh;
+    top: 15vh;
+    width: 108vh;
+    height: 70vh;
+    background-color: rgb(255, 255, 255);
+    font-size: 3vh;
+}
+
+.closeButton{
+    position: absolute;
+    left: 80vh;
+    top: 60vh;
+    width: 15vh;
+    height: 8vh;
+    font-size: 2vw;
+}
+
+.ruleButton{
+    position: absolute;
+    left: 50vh;
+    top: 65vh;
+    width: 30vh;
+    height: 10vh;
+    font-size: 5vh;
+}
