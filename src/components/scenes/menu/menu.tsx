@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom"
 
-export const Menue =()=>{
+export const Menu =()=>{
     return(
         <>
         <Link to="/practice">練習</Link>

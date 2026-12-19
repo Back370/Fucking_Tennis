@@ -5,7 +5,7 @@ export const Title =()=>{
     
     return(
         <>
-        <Link to="/menue">スタート</Link>
+        <Link to="/menu">スタート</Link>
         </>
     )
 }

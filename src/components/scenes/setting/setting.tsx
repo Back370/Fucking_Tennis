@@ -7,7 +7,7 @@ export const Setting =()=>{
     
     return(
         <>
-        <Link to="/menue">戻る</Link>
+        <Link to="/menu">戻る</Link>
 
 
         </>

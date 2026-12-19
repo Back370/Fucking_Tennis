@@ -1,15 +1,15 @@
 import { Link } from 'react-router-dom'
-import './gameMenue.css'
+import './gameMenu.css'
 import { useState } from 'react'
 
 type GameMode = "singles" | "doubles"
 
-export const GameMenue =()=>{
+export const GameMenu =()=>{
     const [gameMode,setGameMode]=useState<GameMode>("singles");
     
     return(
         <>
-        <Link to="/menue">戻る</Link>
+        <Link to="/menu">戻る</Link>
         
         <div className={`gameModeBtn ${gameMode=="singles"&&"activeBtn"}`}
          onClick={()=> setGameMode("singles")}>シングルス</div>
