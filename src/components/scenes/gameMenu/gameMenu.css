@@ -1,3 +1,11 @@
+.gameModeBtn{
+    background-color: gray;
+    padding: 30px 40px;
+}
+
+.activeBtn{
+    background-color: orange;
+}
 .gameMenu {
     display: flex;
     height: 100vh;

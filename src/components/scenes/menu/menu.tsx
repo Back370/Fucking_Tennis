@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import "./menu.css";
+import "./menu.css"
 
 export const Menu = () => {
     return (

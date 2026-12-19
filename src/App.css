@@ -1,3 +1,8 @@
+.body{
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
 .field {
     background-color: #afe6fc;
     height: 100vh;
