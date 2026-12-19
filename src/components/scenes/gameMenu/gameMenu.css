@@ -69,6 +69,8 @@
 }
 
 .doublesWrapper img {
+    filter: grayscale(100%);
+
     width: 100%;
     display: block;
     content: url("/src/assets/image/doubles.png");

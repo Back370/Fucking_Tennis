@@ -12,6 +12,9 @@ export const Game = () => {
     const input = useHeadInput()
     const {
         ball,
+        started,
+        start,
+        cutIn,
         rally,
         netHits,
         points,
@@ -36,6 +39,19 @@ export const Game = () => {
         }
         navigate('/result', { replace: true, state: result })
     }, [bestScore, finished, navigate, reason, score, winner])
+
+    useEffect(() => {
+        if (started) return
+
+        const handleKeyDown = (event: KeyboardEvent) => {
+            if (event.code !== 'Space') return
+            event.preventDefault()
+            start()
+        }
+
+        window.addEventListener('keydown', handleKeyDown)
+        return () => window.removeEventListener('keydown', handleKeyDown)
+    }, [start, started])
 
     return (
         <div className="coat" ref={coatRef}>
@@ -67,6 +83,29 @@ export const Game = () => {
                 <br />
                 スコア: {score} / ベスト: {bestScore}
             </div>
+            {!started && (
+                <div className="gameStartOverlay">
+                    <p>スペースキーを押してスタート</p>
+                    <button className="gameStartButton" onClick={start}>
+                        スタート
+                    </button>
+                </div>
+            )}
+            {cutIn && (
+                <div className="gameCutIn" role="status" aria-live="polite">
+                    <p>第{cutIn.gameNumber}ゲーム終了</p>
+                    <strong className="gameCutInWinner">
+                        {cutIn.winner === 0 ? 'A' : 'B'} GAME!
+                    </strong>
+                    <div className="gameCutInScore">
+                        <span>A</span>
+                        <strong>{cutIn.gamesWon[0]}</strong>
+                        <span>-</span>
+                        <strong>{cutIn.gamesWon[1]}</strong>
+                        <span>B</span>
+                    </div>
+                </div>
+            )}
             <div
                 className="gameGauge"
                 role="meter"
