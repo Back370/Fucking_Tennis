@@ -1,4 +1,4 @@
-.volumeSlider {
+.volumeSlider{
     appearance: none;
     -webkit-appearance: none;
 
@@ -14,7 +14,7 @@
     transform: translate(100px, 90px);
 }
 
-.volumeSlider::-webkit-slider-thumb {
+.volumeSlider::-webkit-slider-thumb{
     appearance: none;
     -webkit-appearance: none;
 
@@ -25,10 +25,39 @@
     cursor: pointer;
 }
 
-.volumeSlider::-moz-range-thumb {
+.volumeSlider::-moz-range-thumb{
     width: 20px;
     height: 40px;
     border-radius: 5px;
     background: #333;
     cursor: pointer;
+}
+
+.modal{
+    position: fixed;
+    inset: 0;
+    background-color: rgba(0, 0, 0, 0.3);
+}
+
+.modalContent{
+    transform:translate(100px,100px);
+    width: 640px;
+    height: 370px;
+    background-color: rgb(255, 255, 255);
+}
+
+.closeButton{
+    transform:translate(530px,20px);
+    width: 70px;
+    height: 40px;
+    font-size: 20px;
+}
+
+.ruleButton{
+    position: absolute;
+    left: 300px;
+    top: 400px;
+    width: 100px;
+    height: 50px;
+    font-size: 20px;
 }
