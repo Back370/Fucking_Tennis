@@ -1,7 +1,7 @@
 import { Link } from "react-router-dom";
-import "./menue.css";
+import "./menu.css";
 
-export const Menue = () => {
+export const Menu = () => {
     return (
         <div className="menue">
             <div className="practiceWrapper">

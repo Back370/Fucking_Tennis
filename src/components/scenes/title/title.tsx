@@ -15,10 +15,10 @@ export const Title = () => {
             <div className="camera">
                 <div
                     className={`scene ${isAnimating ? "animate" : ""}`}
-                    onAnimationEnd={() => navigate("/menue")}
+                    onAnimationEnd={() => navigate("/menu")}
                 >
                     <Link
-                        to="/menue"
+                        to="/menu"
                         className="link"
                         onClick={(event) => {
                             event.preventDefault();
