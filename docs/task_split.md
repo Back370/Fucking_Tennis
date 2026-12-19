@@ -9,10 +9,12 @@
 
 | 担当 | 主担当 | 主な納品物 |
 |---|---|---|
-| **こと** | Web 全般 | 画面の**動き**: ルーティング、ゲームロジック (ネット / ばれそうゲージ / CPU / 打つ処理 / 加点 / ゲームオーバー)、状態の受け渡し、ベストスコア保存、画像認識の組み込み、**カメラが使えないときのキーボード入力** |
+| **こと** | Web 全般 | 画面の**動き**: ルーティング、ゲーム画面のロジック (ネット / ばれそうゲージ / CPU / 打つ処理 / 加点 / ゲームオーバー)、ゲーム画面からリザルトへの結果の受け渡し |
 | **まっく** | UI 全般 | 画面の**見た目**: 各画面のレイアウトと CSS、ロゴ・コート・ゲージなどの素材、ポーズ / ルールモーダルの見た目、4:3 の画面枠 |
-| **遠藤** | 画像認識 | MediaPipe で頭を検出し、首振り・うなずき・ネットの高さ・動いた割合を、画面から使える形 ([`architecture.md`](architecture.md) §6) で提供 |
-| **石原** | 設定画面 | 設定画面 (ルール / 音量 / SE) の機能、ポーズモーダルで使う設定部品 (`UIs/settingPanel`)、設定値の共有 (`SettingsProvider`) |
+| **遠藤** | 画像認識 | MediaPipe で頭を検出し、首振り・うなずき・ネットの高さ・動いた割合を、画面から使える形 ([`architecture.md`](architecture.md) §6) で提供。**カメラが使えないときのキーボード入力**、練習画面、選択画面の首振り・うなずきの組み込み |
+| **石原** | 設定画面 | 設定画面 (ルール / 音量 / SE) の機能、ポーズモーダルで使う設定部品 (`UIs/settingPanel`)、設定値の共有 (`SettingsProvider`)、**リザルト画面** (結果・スコア・ベストスコア保存)、**ポーズモーダル** |
+
+> 2026-12-17: 各メンバーが使える時間が 5 時間ずつと分かったため、こと の担当のうちキーボード入力・練習画面・首振りの組み込みを 遠藤 に、リザルト画面・ポーズモーダルを 石原 に付け替えた ([`milestones.md`](milestones.md) §0.2)。
 
 > こと と まっく は同じ画面を触るため、**`.tsx` は こと、`.css` は まっく** を基本の区切りにする (§2)。
 > まっく が `.tsx` のマークアップ (要素の並び・`className`) を変えたいときは、こと と相談して PR を分ける。
@@ -27,21 +29,22 @@
 |---|:-:|:-:|:-:|:-:|---|:-:|
 | `package.json` / `package-lock.json` | ◎ | △ | △ | △ | ライブラリ追加は事前に共有 (`@mediapipe/tasks-vision` は遠藤が追加) | — |
 | `vite.config.ts` / `tsconfig*.json` / `.oxlintrc.json` | ◎ | × | × | × | | — |
-| `src/main.tsx` / `src/App.tsx` | ◎ | ○ | △ | △ | ルート追加は こと がまとめる | §7.1 / §7.2 |
+| `src/main.tsx` / `src/App.tsx` | ◎ | ○ | △ | △ | ルート追加と Provider の追加は こと に予告する (`/result` は石原、`HeadInputProvider` は遠藤が入れる) | §7.1 / §7.2 |
 | `src/index.css` / `src/App.css` | × | ◎ | × | × | 画面枠 (`.field`) も まっく | §7.3 |
-| `src/components/scenes/{title,menue,practice,gameMenue,game,result}/*.tsx` | ◎ | △ | ○ | × | マークアップの変更は相談 | §7.9〜7.14 |
+| `src/components/scenes/{title,menue,gameMenue,game}/*.tsx` | ◎ | △ | △ | × | マークアップの変更は相談。`menue` の首振り・うなずきは遠藤が PR で入れる | §7.9 / §7.10 / §7.12 / §7.13 |
+| `src/components/scenes/practice/practice.tsx` | × | △ | ◎ | × | | §7.11 |
+| `src/components/scenes/result/result.tsx` | ○ | △ | × | ◎ | `ResultState` の形を変えるときは こと と相談 | §7.14 |
 | `src/components/scenes/{title,menue,practice,gameMenue,game,result}/*.css` | × | ◎ | × | × | | §7.9〜7.14 |
 | `src/components/scenes/setting/setting.tsx` | × | △ | × | ◎ | | §7.15 |
 | `src/components/scenes/setting/setting.css` | × | ◎ | × | △ | | §7.15 |
 | `src/components/UIs/rule/rule.tsx` | × | △ | × | ◎ | | §7.17 |
 | `src/components/UIs/rule/rule.css` | × | ◎ | × | × | | §7.17 |
-| `src/components/UIs/pause/pause.tsx` | ◎ | △ | × | △ | 設定部品は石原が提供、開閉と中断処理は こと | §7.18 |
+| `src/components/UIs/pause/pause.tsx` | △ | △ | × | ◎ | こと はゲーム画面に置いて開閉するだけ | §7.18 |
 | `src/components/UIs/pause/pause.css` | × | ◎ | × | × | | §7.18 |
 | `src/components/UIs/settingPanel/settingPanel.tsx` | ○ | △ | × | ◎ | 設定画面とポーズで使う | §7.16 |
 | `src/components/UIs/settingPanel/settingPanel.css` | × | ◎ | × | △ | | §7.16 |
 | 画像・フォントなどの素材 (置き場所未定) | ○ | ◎ | × | × | | — |
-| `src/recognition/` (下の行を除く) | ○ | × | ◎ | × | `types.ts` の形を変えるときは こと と相談 | §7.4〜7.6 |
-| `src/recognition/keyboardInput.ts` | ◎ | × | △ | × | | §7.7 |
+| `src/recognition/` | ○ | × | ◎ | × | `types.ts` の形を変えるときは こと と相談 | §7.4〜7.7 |
 | `src/settings/` | ○ | × | × | ◎ | | §7.8 |
 | `docs/*.md` | △ | △ | △ | △ | | — |
 
@@ -54,9 +57,9 @@
 | # | 決めること | 関係者 | 結果 |
 |---|---|---|---|
 | 1 | 画像認識が画面に渡すデータの形 (首振りの向き / うなずき / ネットの高さ / 動いた割合) | こと / 遠藤 | ✅ [`architecture.md`](architecture.md) §6 |
-| 2 | カメラが使えないときの代わりの入力 (開発中のキーボード操作など) | こと / 遠藤 | ✅ キーボード。こと が用意 ([`architecture.md`](architecture.md) §6.4) |
+| 2 | カメラが使えないときの代わりの入力 (開発中のキーボード操作など) | こと / 遠藤 | ✅ キーボード。遠藤 が用意 ([`architecture.md`](architecture.md) §6.4) |
 | 3 | 音量・SE 設定の持ち方 (設定画面とポーズモーダルで共有) | こと / 石原 | ✅ [`architecture.md`](architecture.md) §8 |
-| 4 | ゲーム画面 → リザルト画面への結果 (試合クリア / ゲームオーバーとその理由)・スコアの渡し方 | こと | M1 で こと が決める |
+| 4 | ゲーム画面 → リザルト画面への結果 (試合クリア / ゲームオーバーとその理由)・スコアの渡し方 | こと / 石原 | ✅ router の state で `ResultState` を渡す (§7.13 / §7.14) |
 | 5 | 各画面の `className` の命名と、選択中・押下中などの状態を表すクラス名 | こと / まっく / 石原 | ✅ [`architecture.md`](architecture.md) §7 |
 | 6 | 画面比率「3：4」の向き | まっく | ✅ 4:3 の横長のまま ([`architecture.md`](architecture.md) §5) |
 
@@ -66,15 +69,14 @@
 
 ```
 [全員] §3 のインターフェース合意
-   ├─→ [こと] 画面遷移の骨組み (全ルート + リザルトのルート登録)
-   │         └─→ [こと] ゲーム画面 (コート / ネット / ばれそうゲージ / CPU)
-   │                    └─→ [こと] リザルト画面 / ベストスコア保存
-   ├─→ [まっく] 画面枠 (4:3) と全体のトーン (色・フォント)
-   │         └─→ [まっく] 各画面のレイアウト / 素材 / モーダルの見た目
-   ├─→ [遠藤] 画像認識 (頭の検出 → ネットの高さ → 動いた割合 → 首振り・うなずき)
-   │         └─→ [こと] 選択画面・練習・ゲーム画面に組み込み
-   └─→ [石原] 設定画面 (ルール / 音量 / SE)
-             └─→ [こと] ポーズモーダルに組み込み
+   ├─→ [遠藤] types.ts とキーボード入力 (最初に PR)
+   │         ├─→ [こと] ゲーム画面 (ネット / 球 / 加点 / ばれそうゲージ / ゲームオーバー)
+   │         └─→ [遠藤] 画像認識 (頭の検出 → ネットの高さ → 動いた割合 → 首振り・うなずき)
+   │                    └─→ [遠藤] 練習画面・選択画面の首振り・うなずき
+   ├─→ [石原] リザルトのルート登録 (最初に PR) → リザルト画面 / ベストスコア保存
+   │         └─→ [石原] 設定画面 (ルール) → ポーズモーダル → 音量 / SE
+   └─→ [まっく] 画面枠 (4:3) と全体のトーン (色・フォント)
+             └─→ [まっく] 各画面のレイアウト / 素材 / モーダルの見た目
 ```
 
 > 画像認識が出来上がるまでは、§3-2 の代わりの入力でゲーム画面を先に作れるようにする。
@@ -181,9 +183,9 @@ export default App
 
 ### 7.4 `src/recognition/types.ts` — ◎遠藤 / M1 / IN-01〜04
 
-中身は [`architecture.md`](architecture.md) §6.2 の `types.ts` をそのまま置く。こと がキーボード入力 (§7.7) を作り始められるよう、M1 のうちに置く。
+中身は [`architecture.md`](architecture.md) §6.2 の `types.ts` をそのまま置く。キーボード入力 (§7.7) と こと のゲーム画面がこの型を使うので、M1 の最初に置く。
 
-### 7.5 `src/recognition/headInput.tsx` / `useHeadInput.ts` — ◎遠藤 / M2 / IN-01〜04
+### 7.5 `src/recognition/headInput.tsx` / `useHeadInput.ts` — ◎遠藤 / M1 (キーボード) → M2 (カメラ) / IN-01〜04
 
 カメラが使えるまではキーボード、使えるようになったらカメラを画面に渡す。Provider (`.tsx`) とフック (`.ts`) は、Fast Refresh の lint 警告 (`react/only-export-components`) を避けるためにファイルを分ける。
 
@@ -237,7 +239,7 @@ export const useHeadEvent = (listener: (event: HeadEvent) => void) => {
 }
 ```
 
-### 7.6 `src/recognition/cameraInput.ts` — ◎遠藤 / M1 (座標が取れる) → M2 (形にして出す) / IN-01〜03
+### 7.6 `src/recognition/cameraInput.ts` — ◎遠藤 / M2 (ネットの高さ・動いた割合) → M3 (首振り・うなずき) / IN-01〜03
 
 ```ts
 // src/recognition/cameraInput.ts
@@ -322,7 +324,7 @@ export const createCameraInput = ({ onReady, onUnavailable }: Handlers): HeadInp
 }
 ```
 
-### 7.7 `src/recognition/keyboardInput.ts` — ◎こと / M2 / IN-04
+### 7.7 `src/recognition/keyboardInput.ts` — ◎遠藤 / M1 / IN-04
 
 キーの割り当ては [`architecture.md`](architecture.md) §6.4 の案のまま。
 
@@ -388,7 +390,7 @@ export const createKeyboardInput = (): HeadInput & { dispose: () => void } => {
 }
 ```
 
-### 7.8 `src/settings/settings.tsx` / `useSettings.ts` — ◎石原 / M2 / ST-02 / ST-03
+### 7.8 `src/settings/settings.tsx` / `useSettings.ts` — ◎石原 / M3 / ST-02 / ST-03
 
 §7.5 と同じ理由で、Provider (`.tsx`) とフック (`.ts`) を分ける。
 
@@ -466,7 +468,7 @@ export const Title = () => {
 .titleStartBtn {}
 ```
 
-### 7.10 `scenes/menue` — ◎こと / ◎まっく / M1 (ボタン) → M3 (首振り・うなずき) / MN-01〜03
+### 7.10 `scenes/menue` — ◎こと / ◎まっく / M1 (ボタン) → M3 (首振り・うなずきは遠藤) / MN-01〜03
 
 ```tsx
 // src/components/scenes/menue/menue.tsx
@@ -516,7 +518,7 @@ export const Menue = () => {
 .menueBtn.isSelected {}
 ```
 
-### 7.11 `scenes/practice` — ◎こと / ◎まっく / M3 / PR-01〜03
+### 7.11 `scenes/practice` — ◎遠藤 (`.tsx`) / ◎まっく (`.css`) / M3 / PR-01〜03
 
 ```tsx
 // src/components/scenes/practice/practice.tsx
@@ -624,7 +626,7 @@ export const GameMenue = () => {
 .gameMenueStartBtn {}
 ```
 
-### 7.13 `scenes/game` — ◎こと / ◎まっく / M2 / GA-01〜07 / GA-09 / GA-10
+### 7.13 `scenes/game` — ◎こと / ◎まっく / M1 (MVP) → M3 (ポーズ・CPU・打つ処理・難易度) / GA-01〜07 / GA-09 / GA-10
 
 数値は [`game_params.md`](game_params.md)。
 
@@ -735,7 +737,7 @@ export const Game = () => {
 .gameScoreText {}
 ```
 
-### 7.14 `scenes/result` — ◎こと / ◎まっく / M1 (遷移) → M2 (表示・保存) / RS-01〜05
+### 7.14 `scenes/result` — ◎石原 (`.tsx`) / ◎まっく (`.css`) / M1 → M3 (試合クリア・次の試合) / RS-01〜05
 
 ```tsx
 // src/components/scenes/result/result.tsx
@@ -792,7 +794,7 @@ export const Result = () => {
 .resultMenueBtn {}
 ```
 
-### 7.15 `scenes/setting` — ◎石原 (`.tsx`) / ◎まっく (`.css`) / M1 (戻る・ルール) → M2 (音量・SE) / ST-01〜04
+### 7.15 `scenes/setting` — ◎石原 (`.tsx`) / ◎まっく (`.css`) / M1 (戻る・ルール) → M3 (音量・SE) / ST-01〜04
 
 ```tsx
 // src/components/scenes/setting/setting.tsx
@@ -820,7 +822,7 @@ export const Setting = () => {
 .settingScene {}
 ```
 
-### 7.16 `UIs/settingPanel` — ◎石原 (`.tsx`) / ◎まっく (`.css`) / M2 / ST-01〜03
+### 7.16 `UIs/settingPanel` — ◎石原 (`.tsx`) / ◎まっく (`.css`) / M3 / ST-01〜03
 
 設定画面とポーズモーダルの両方から使う。
 
@@ -896,7 +898,7 @@ export const Rule = ({ onClose }: Props) => {
 .ruleCloseBtn {}
 ```
 
-### 7.18 `UIs/pause` — ◎こと (`.tsx`) / ◎まっく (`.css`) / M2 (再開・中断) → M3 (設定部品) / GA-06
+### 7.18 `UIs/pause` — ◎石原 (`.tsx`) / ◎まっく (`.css`) / M3 / GA-06
 
 ```tsx
 // src/components/UIs/pause/pause.tsx

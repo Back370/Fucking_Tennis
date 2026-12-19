@@ -1,32 +1,125 @@
-# React + TypeScript + Vite
+# ネットを下げろ！八百長テニス (仮)
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+あなたは **テニスコートのネット** です。
+テニスが下手ですぐネットしてしまう主催者のために、頭を上下に動かしてネットを下げ、主催者の球を通してあげましょう。
+ただし、動きすぎると観客に八百長がばれてしまいます。
 
-Currently, two official plugins are available:
+カメラ映像から頭の動きを読み取って遊ぶ、ブラウザゲームです。
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+> 🚧 開発中です (期限: 2026-12-20)。仕様は [docs/spec.md](docs/spec.md) を見てください。
 
-## React Compiler
+---
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## ストーリー
 
-## Expanding the Oxlint configuration
+> 今回君にやってもらいたいのは、八百長試合だ。
+>
+> 今度テニスの強者を集めたリーグ戦を主催することになったんだが、実は私はテニスが下手でね……。すぐにネットしてしまうんだ。
+>
+> だから君はネットを下げて、私の球がネットに当たらないようにしてくれ！
+>
+> ちなみに動きすぎると怪しまれてしまうから、必要最低限だけ動いてくれ。
+>
+> —— 主催者
 
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `tsrs` and editing `.oxlintrc.json`:
+---
 
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+## 遊び方
+
+### ルール
+
+- 主催者の球がネットを越えるたびに**加点**されます。点数を貯めて高得点を目指しましょう
+- 次のどちらかが起きると、その場で**ゲームオーバー**です
+  - 主催者の球がネットに当たる
+  - 動きすぎて **ばれそうゲージ** が 100% になる
+- ばれそうゲージは大きく動くほど溜まり、じっとしていると少しずつ下がります。**必要なときに、必要なぶんだけ**動くのがコツです
+- 1試合は 2 ゲーム、最大 3 試合 (仮)。最後までゲームオーバーにならなければ次の試合に進めます
+- 勝ち進むほど球種が増え、球が速くなります
+- 試合は「シングルス」と「ダブルス」から選べます
+- ベストスコアはブラウザに保存されます
+
+### 操作方法
+
+カメラの前に**立って**遊びます。
+
+| 操作 | カメラ | キーボード (カメラが使えないとき) |
+|---|---|---|
+| ネットを上げる / 下げる | 頭を上下に動かす | `↑` / `↓` |
+| メニューを選ぶ | 首を左右に振る | `←` / `→` |
+| 決定 / セリフを進める | うなずく | `Enter` |
+
+カメラの使用を許可しないとき、またはカメラが使えないときは、自動でキーボード操作になります。
+
+### 画面の流れ
+
+```
+タイトル ─→ 選択画面 ─┬─→ 練習 (チュートリアル)
+                      ├─→ 戦う (シングルス / ダブルス) ─→ ゲーム ─→ リザルト ─→ 次の試合
+                      └─→ 設定 (ルール / 音量 / SE)
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+- **練習**: 主催者のセリフで遊び方を説明します。実際にネットを動かして試せます
+- **ゲーム**: 中央にコート、右にばれそうゲージ。左上のボタンで一時停止できます
+- **リザルト**: 結果とスコアを表示します
+
+---
+
+## 動かし方
+
+Node.js が必要です。
+
+```sh
+npm install
+npm run dev
+```
+
+表示された URL (既定では http://localhost:5173/) をブラウザで開いてください。
+
+| コマンド | 内容 |
+|---|---|
+| `npm run dev` | 開発サーバを起動する |
+| `npm run build` | 型チェックして本番用にビルドする |
+| `npm run preview` | ビルドしたものを確認する |
+| `npm run lint` | oxlint を実行する |
+
+開発サーバの起動中に http://localhost:5173/recognition.html を開くと、画像認識の検証画面 (頭の位置や首振り・うなずきの検出結果) を見られます。
+
+---
+
+## 技術構成
+
+| 領域 | 採用 |
+|---|---|
+| 言語 | TypeScript |
+| UI | React 19 / 素の CSS |
+| ルーティング | react-router-dom 7 |
+| ビルド | Vite |
+| Lint | oxlint |
+| 画像認識 | [MediaPipe Face Landmarker](https://ai.google.dev/edge/mediapipe/solutions/vision/face_landmarker) (`@mediapipe/tasks-vision`) |
+| 保存 | localStorage (ベストスコアのみ) |
+
+画像認識の処理は [src/recognition/](src/recognition/) にまとめ、画面からは `useHeadInput` / `useHeadEvent` を通してネットの高さ・動いた割合・首振り・うなずきだけを受け取ります。詳しくは [docs/architecture.md](docs/architecture.md) を見てください。
+
+---
+
+## チーム (お昼ごぱん)
+
+| メンバー | 担当 |
+|---|---|
+| こと | Web 全般 (ルーティング・ゲームロジック) |
+| まっく | UI (画面の見た目・素材) |
+| 遠藤 | 画像認識・キーボード入力・練習画面 |
+| 石原 | 設定画面・リザルト画面・ポーズ |
+
+---
+
+## ドキュメント
+
+| ファイル | 内容 |
+|---|---|
+| [docs/spec.md](docs/spec.md) | 仕様書 (何を作るか) |
+| [docs/features.md](docs/features.md) | 画面ごとの機能一覧と画面遷移 |
+| [docs/game_params.md](docs/game_params.md) | ばれそうゲージ・スコア・難易度などのパラメータ |
+| [docs/architecture.md](docs/architecture.md) | 技術構成・ディレクトリ構成・入力のインターフェース |
+| [docs/task_split.md](docs/task_split.md) | 担当とファイルの所有権 |
+| [docs/milestones.md](docs/milestones.md) | 期限までのマイルストーン |
