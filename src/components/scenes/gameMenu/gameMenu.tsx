@@ -27,7 +27,7 @@ export const GameMenu = () => {
                 onClick={() => setGameMode("doubles")}
             >
                 <img src="/src/assets/image/doubles.png" />
-                <Link to="/game" className="doublesHitbox"></Link>
+                {/* <Link to="/game" className="doublesHitbox"></Link> */}
             </div>
         </div>
     );
