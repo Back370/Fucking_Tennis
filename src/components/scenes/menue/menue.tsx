@@ -13,12 +13,18 @@ export const Menue = () => {
                     aria-label="練習"
                 />
             </div>
-            <Link to="/gameMenue" className="gameMenue">
-                試合
-            </Link>
-            <Link to="/setting" className="setting">
-                設定
-            </Link>
+            <div className="settingWrapper">
+                <img src="/src/assets/image/option.png" alt="設定" />
+                <Link to="/setting" className="settingHitbox"></Link>
+            </div>
+            <div className="gameMenueWrapper">
+                <img src="/src/assets/image/teniss.png" alt="試合" />
+                <Link
+                    to="/gameMenue"
+                    className="gameMenueHitbox"
+                    aria-label="試合"
+                />
+            </div>
         </div>
     );
 };

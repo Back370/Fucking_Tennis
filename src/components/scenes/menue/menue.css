@@ -1,10 +1,14 @@
 .menue {
     display: flex;
+    height: 100vh;
+    aspect-ratio: 4/3;
+    position: relative;
+    overflow: hidden;
 }
 
 .practiceWrapper {
-    position: relative;
-    width: 1700px;
+    position: absolute;
+    width: 100%;
 }
 
 .practiceWrapper img {
@@ -15,16 +19,64 @@
     pointer-events: none;
 }
 
-.practiceWrapper:hover img {
+.practiceWrapper:has(.practiceHitbox:hover) img {
     content: url("/src/assets/image/practice-ta.png");
-    transform: scale(1.05);
 }
 
 .practiceHitbox {
     position: absolute;
     inset: 0;
-    background-color: transparent;
-    mask-image: url("/src/assets/image/practice.png");
-    mask-size: 100% 100%;
-    mask-repeat: no-repeat;
+    z-index: 10;
+    background-color: rgba(255, 0, 0, 0.001);
+    clip-path: circle(20% at 23% 33%);
+}
+
+.gameMenueWrapper {
+    position: absolute;
+    width: 100%;
+}
+
+.gameMenueWrapper img {
+    width: 100%;
+    display: block;
+    content: url("/src/assets/image/teniss.png");
+    transition: all 0.1s;
+    pointer-events: none;
+}
+
+.gameMenueWrapper:has(.gameMenueHitbox:hover) img {
+    content: url("/src/assets/image/teniss-ta.png");
+}
+
+.gameMenueHitbox {
+    position: absolute;
+    inset: 0;
+    z-index: 11;
+    background-color: rgba(255, 0, 0, 0.001);
+    clip-path: circle(22% at 50% 17%);
+}
+
+.settingWrapper {
+    position: absolute;
+    width: 100%;
+}
+
+.settingWrapper img {
+    width: 100%;
+    display: block;
+    content: url("/src/assets/image/option.png");
+    transition: all 0.1s;
+    pointer-events: none;
+}
+
+.settingWrapper:has(.settingHitbox:hover) img {
+    content: url("/src/assets/image/option-ta.png");
+}
+
+.settingHitbox {
+    position: absolute;
+    inset: 0;
+    z-index: 10;
+    background-color: rgba(255, 0, 0, 0.001);
+    clip-path: circle(20% at 87% 30%);
 }
