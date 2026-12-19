@@ -1,7 +1,7 @@
 import { Link } from "react-router-dom";
-import "./menue.css";
+import "./menu.css"
 
-export const Menue = () => {
+export const Menu = () => {
     return (
         <div className="menue">
             <div className="practiceWrapper">
@@ -20,7 +20,7 @@ export const Menue = () => {
             <div className="gameMenueWrapper">
                 <img src="/src/assets/image/teniss.png" alt="試合" />
                 <Link
-                    to="/gameMenue"
+                    to="/gameMenu"
                     className="gameMenueHitbox"
                     aria-label="試合"
                 />

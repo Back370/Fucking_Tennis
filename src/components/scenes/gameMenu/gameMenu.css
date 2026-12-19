@@ -1,0 +1,89 @@
+.gameModeBtn{
+    background-color: gray;
+    padding: 30px 40px;
+}
+
+.activeBtn{
+    background-color: orange;
+}
+.gameMenu {
+    display: flex;
+    height: 100vh;
+    aspect-ratio: 4/3;
+    position: relative;
+    overflow: hidden;
+}
+.backWrapper {
+    position: absolute;
+    width: 100%;
+}
+
+.backWrapper img {
+    width: 100%;
+    display: block;
+    content: url("/src/assets/image/back.png");
+    transition: all 0.1s;
+    pointer-events: none;
+}
+
+.backWrapper:has(.backHitbox:hover) img {
+    content: url("/src/assets/image/back-ta.png");
+}
+
+.backHitbox {
+    position: absolute;
+    inset: 0;
+    z-index: 10;
+    background-color: rgba(255, 0, 0, 0.001);
+    clip-path: circle(10% at 12% 85%);
+}
+
+.singlesWrapper {
+    position: absolute;
+    width: 100%;
+}
+
+.singlesWrapper img {
+    width: 100%;
+    display: block;
+    content: url("/src/assets/image/singles.png");
+    transition: all 0.1s;
+    pointer-events: none;
+}
+
+.singlesWrapper:has(.singlesHitbox:hover) img {
+    content: url("/src/assets/image/singles-ta.png");
+}
+
+.singlesHitbox {
+    position: absolute;
+    inset: 0;
+    z-index: 10;
+    background-color: rgba(255, 0, 0, 0.001);
+    clip-path: circle(30% at 27% 46%);
+}
+
+.doublesWrapper {
+    position: absolute;
+    width: 100%;
+}
+
+.doublesWrapper img {
+    width: 100%;
+    display: block;
+    content: url("/src/assets/image/doubles.png");
+    transition: all 0.1s;
+    pointer-events: none;
+}
+
+.doublesWrapper:has(.doublesHitbox:hover) img {
+    content: url("/src/assets/image/doubles-ta-x.png");
+}
+
+.doublesHitbox {
+    position: absolute;
+    inset: 0;
+    z-index: 10;
+    background-color: rgba(255, 0, 0, 0.001);
+    clip-path: circle(30% at 75% 58%);
+}
