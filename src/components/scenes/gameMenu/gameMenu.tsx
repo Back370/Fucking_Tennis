@@ -8,24 +8,27 @@ export const GameMenu = () => {
     const [gameMode, setGameMode] = useState<GameMode>("singles");
 
     return (
-        <>
-            <Link to="/menu">戻る</Link>
+        <div className="gameMenu">
+            <div className="backWrapper">
+                <img src="/src/assets/image/back.png" />
+                <Link to="/menu" className="backHitbox"></Link>
+            </div>
 
             <div
-                className={`gameModeBtn ${gameMode == "singles" && "activeBtn"}`}
+                className="singlesWrapper"
                 onClick={() => setGameMode("singles")}
             >
-                シングルス
+                <img src="/src/assets/image/singles.png" />
+                <Link to="/game" className="singlesHitbox"></Link>
             </div>
 
             <div
-                className={`gameModeBtn ${gameMode == "doubles" && "activeBtn"}`}
+                className="doublesWrapper"
                 onClick={() => setGameMode("doubles")}
             >
-                ダブルス
+                <img src="/src/assets/image/doubles.png" />
+                <Link to="/game" className="doublesHitbox"></Link>
             </div>
-
-            <Link to="/game">ゲームスタート</Link>
-        </>
+        </div>
     );
 };

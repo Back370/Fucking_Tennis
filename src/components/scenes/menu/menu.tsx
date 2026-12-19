@@ -20,7 +20,7 @@ export const Menu = () => {
             <div className="gameMenueWrapper">
                 <img src="/src/assets/image/teniss.png" alt="試合" />
                 <Link
-                    to="/gameMenue"
+                    to="/gameMenu"
                     className="gameMenueHitbox"
                     aria-label="試合"
                 />
