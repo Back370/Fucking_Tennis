@@ -2,7 +2,7 @@
   position: relative;   /* ボールの基準になる */
   width: 100%;
   aspect-ratio: 4 / 3;
-  background: url("/coat.png") center / 100% 100% no-repeat;
+  background: url("../../../assets/image/court.png") center / 100% 100% no-repeat;
   overflow: hidden;
 }
 
@@ -20,14 +20,15 @@
 .ball   { background: white; border: 2px solid #000; box-sizing: border-box; }
 .shadow { background: rgba(0, 0, 0, 0.35); transform: scaleY(0.5); }
 
-.net {
+.gameNet {
   position: absolute;
-  left: 0;
-  width: 100%;
-  background: rgba(255, 255, 255, 0.25);
-  border-top: 6px solid #fff;
-  border-bottom: 3px solid #555;
-  box-sizing: border-box;
+  left: 50%;
+  top: 45%;
+  display: block;
+  width: 86%;
+  height: auto;
+  transform-origin: 50% 45%;
+  z-index: 1;
   pointer-events: none;
 }
 .net-hint {
@@ -38,7 +39,7 @@
   pointer-events: none;
 }
 
-.hud {
+.gameHud {
   position: absolute;
   left: 8px;
   top: 8px;
@@ -46,21 +47,28 @@
   color: #fff;
   font-size: 14px;
   text-shadow: 0 1px 3px #000;
+  z-index: 3;
   pointer-events: none;
 }
-.gauge {
-  width: 40%;
-  height: 12px;
-  margin-top: 2px;
+.gameGauge {
+  position: absolute;
+  top: 20%;
+  right: 12px;
+  width: 14px;
+  height: 60%;
   background: rgba(0, 0, 0, 0.5);
   border: 1px solid #fff;
+  z-index: 3;
   box-sizing: border-box;
 }
-.gauge-fill {
-  height: 100%;
+.gameGaugeFill {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
   background: #ffd166;
 }
-.gauge-fill.danger {
+.gameGaugeFill.isDanger {
   background: #ff4d6d;
 }
 

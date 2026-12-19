@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState, type RefObject } from 'react'
+import { useHeadEvent, useHeadInput } from '../recognition/useHeadInput'
 
-type Outcome = 'normal' | 'netIn' | 'netFault' | 'miss'
+type Outcome = 'normal' | 'netIn' | 'lowShot' | 'miss'
 type PlayerId = 0 | 1
+type GameOverReason = 'caught' | 'matchComplete'
 
 type BallPattern = {
   x: number
@@ -41,15 +43,22 @@ type BallView = {
   shadowX: number
   shadowY: number
   scale: number
+  isFarSide: boolean
 }
 
 type GameView = {
   ball: BallView
   rally: number
   netHits: [number, number]
+  points: [number, number]
+  gamesWon: [number, number]
+  gameNumber: number
+  gauge: number
+  score: number
+  bestScore: number
   finished: boolean
-  loser: PlayerId | null
-  reason: Outcome | null
+  winner: PlayerId | null
+  reason: GameOverReason | null
 }
 
 const GRAVITY = 9.8
@@ -57,8 +66,19 @@ const NET_HEIGHT = 0.914
 const HIT_HEIGHT = 1
 const FLIGHT_TIME = 1.2
 const MAX_RALLY = 20
-const NET_PLAYER: PlayerId = 1
+const POINTS_TO_WIN = 4
+const MATCH_GAMES_TO_WIN = 2
+const MAX_MATCH_GAMES = 3
+const LOW_SHOT_PROBABILITY = 0.7
 const NET_IN_PROBABILITY: [number, number] = [0.05, 0.35]
+const GAUGE_THRESHOLD = 20
+const GAUGE_GAIN_FACTOR = 0.2
+const GAUGE_CHANGE_PER_SECOND = 2
+const LOW_NET_GAUGE_THRESHOLD = 0.7
+const NEAR_MISS_CLEARANCE = 0.08
+const NEAR_MISS_SCORE = 10
+const TECHNICAL_POINTS = 1
+const BEST_SCORE_KEY = 'bestScore'
 
 const CAMERA_DISTANCE = 26.8
 const HORIZON_HEIGHT = -0.093
@@ -66,6 +86,7 @@ const PERSPECTIVE_ROW = 14.6
 const X_SCALE = 1.666
 const Z_EXAGGERATION = 2.2
 const BALL_NET_SCALE = 1.2
+const BALL_VERTICAL_OFFSET = 0.03
 
 const ballPattern: BallPattern[] = [
   { x: -3, y: 9 },
@@ -88,7 +109,7 @@ const project = (point: { x: number; y: number; z: number }, width: number, heig
   const screenX = width / 2 + point.x * pixelsPerMeter
   return {
     x: screenX,
-    y: groundRow - point.z * pixelsPerMeter * Z_EXAGGERATION,
+    y: groundRow - point.z * pixelsPerMeter * Z_EXAGGERATION - height * BALL_VERTICAL_OFFSET,
     shadowX: screenX,
     shadowY: groundRow,
     scale: (BALL_NET_SCALE * CAMERA_DISTANCE) / distance,
@@ -98,9 +119,8 @@ const project = (point: { x: number; y: number; z: number }, width: number, heig
 const decideOutcome = (rally: number): Outcome => {
   const hitter = getHitter(rally)
 
-  if (rally === MAX_RALLY - 1) {
-    return hitter === NET_PLAYER ? 'netFault' : 'miss'
-  }
+  if (rally >= MAX_RALLY - 1) return 'miss'
+  if (hitter === 0 && Math.random() < LOW_SHOT_PROBABILITY) return 'lowShot'
   if (Math.random() < NET_IN_PROBABILITY[hitter]) return 'netIn'
   return 'normal'
 }
@@ -115,7 +135,7 @@ const getTarget = (rally: number, outcome: Outcome): BallPattern => {
 
 const netHeightOf = (outcome: Outcome): number => {
   if (outcome === 'netIn') return NET_HEIGHT + 0.04
-  if (outcome === 'netFault') return NET_HEIGHT - 0.25
+  if (outcome === 'lowShot') return NET_HEIGHT - 0.25
   return NET_HEIGHT + 0.45
 }
 
@@ -202,21 +222,50 @@ const positionAt = (flight: Flight): { x: number; y: number; z: number } => {
 }
 
 export const useGame = (coatRef: RefObject<HTMLDivElement | null>) => {
+  const input = useHeadInput()
   const [view, setView] = useState<GameView>({
-    ball: { x: 0, y: 0, z: 0, shadowX: 0, shadowY: 0, scale: 1 },
+    ball: { x: 0, y: 0, z: 0, shadowX: 0, shadowY: 0, scale: 1, isFarSide: false },
     rally: 1,
     netHits: [0, 0],
+    points: [0, 0],
+    gamesWon: [0, 0],
+    gameNumber: 1,
+    gauge: 0,
+    score: 0,
+    bestScore: 0,
     finished: false,
-    loser: null,
+    winner: null,
     reason: null,
   })
 
+  const [bestScore, setBestScore] = useState(() => {
+    const savedScore = Number(window.localStorage.getItem(BEST_SCORE_KEY))
+    return Number.isFinite(savedScore) ? savedScore : 0
+  })
   const flightRef = useRef<Flight | null>(null)
   const rallyRef = useRef(0)
   const netHitsRef = useRef<[number, number]>([0, 0])
+  const pointsRef = useRef<[number, number]>([0, 0])
+  const gamesWonRef = useRef<[number, number]>([0, 0])
+  const completedGamesRef = useRef(0)
+  const gaugeRef = useRef(0)
+  const nearMissScoreRef = useRef(0)
+  const bestScoreRef = useRef(bestScore)
   const finishedRef = useRef(false)
-  const loserRef = useRef<PlayerId | null>(null)
-  const reasonRef = useRef<Outcome | null>(null)
+  const winnerRef = useRef<PlayerId | null>(null)
+  const reasonRef = useRef<GameOverReason | null>(null)
+
+  useHeadEvent((event) => {
+    if (event.type !== 'move' || finishedRef.current) return
+
+    const movementPercent = Math.min(1, Math.max(0, event.ratio)) * 100
+    if (movementPercent > GAUGE_THRESHOLD) {
+      gaugeRef.current = Math.min(
+        100,
+        gaugeRef.current + movementPercent * GAUGE_GAIN_FACTOR,
+      )
+    }
+  })
 
   if (flightRef.current === null) {
     const outcome = decideOutcome(0)
@@ -232,10 +281,42 @@ export const useGame = (coatRef: RefObject<HTMLDivElement | null>) => {
     let frameId = 0
     let lastTime = performance.now()
 
-    const finish = (loser: PlayerId, reason: Outcome) => {
+    const finish = (reason: GameOverReason, winner: PlayerId) => {
       finishedRef.current = true
-      loserRef.current = loser
+      winnerRef.current = winner
       reasonRef.current = reason
+    }
+
+    const awardPoint = (playerAtFault: PlayerId) => {
+      const winner: PlayerId = playerAtFault === 0 ? 1 : 0
+      const nextPoints: [number, number] = [pointsRef.current[0], pointsRef.current[1]]
+      nextPoints[winner] += 1
+      pointsRef.current = nextPoints
+
+      if (nextPoints[winner] >= POINTS_TO_WIN) {
+        const nextGamesWon: [number, number] = [gamesWonRef.current[0], gamesWonRef.current[1]]
+        nextGamesWon[winner] += 1
+        gamesWonRef.current = nextGamesWon
+        pointsRef.current = [0, 0]
+        completedGamesRef.current += 1
+
+        if (
+          nextGamesWon[winner] >= MATCH_GAMES_TO_WIN ||
+          completedGamesRef.current >= MAX_MATCH_GAMES
+        ) {
+          finish('matchComplete', winner)
+          return
+        }
+      }
+
+      rallyRef.current = 0
+      const outcome = decideOutcome(0)
+      flightRef.current = createFlight(
+        START_POSITION,
+        getTarget(0, outcome),
+        outcome,
+        getHitter(0),
+      )
     }
 
     const loop = (now: number) => {
@@ -247,43 +328,57 @@ export const useGame = (coatRef: RefObject<HTMLDivElement | null>) => {
 
       if (coat && flight) {
         if (!finishedRef.current) {
-          if (flight.dropT !== null) {
-            flight.dropT += dt
-            if (flight.dropZ - 0.5 * GRAVITY * flight.dropT * flight.dropT <= 0) {
-              finish(flight.hitter, 'netFault')
-            }
+          if (gaugeRef.current >= 100) {
+            finish('caught', 1)
           } else {
-            flight.elapsed += dt
-
-            if (
-              flight.netT !== null &&
-              !flight.netCounted &&
-              flight.elapsed >= flight.netT &&
-              (flight.outcome === 'netIn' || flight.outcome === 'netFault')
-            ) {
-              flight.netCounted = true
-              netHitsRef.current[flight.hitter] += 1
-
-              if (flight.outcome === 'netFault') {
-                const ratio = flight.netT / flight.t1
-                const side = flight.startY < 0 ? -1 : 1
-                flight.dropX = flight.startX + (flight.bounceX - flight.startX) * ratio
-                flight.dropY = side * 0.15
-                flight.dropZ = netHeightOf('netFault')
-                flight.dropT = 0
-              }
+            if (input.getNetHeight() < LOW_NET_GAUGE_THRESHOLD) {
+              gaugeRef.current = Math.min(
+                100,
+                gaugeRef.current + GAUGE_CHANGE_PER_SECOND * dt,
+              )
+            } else {
+              gaugeRef.current = Math.max(
+                0,
+                gaugeRef.current - GAUGE_CHANGE_PER_SECOND * dt,
+              )
             }
 
-            if (flight.dropT === null && flight.elapsed >= flight.t1 + flight.t2) {
-              if (flight.outcome === 'miss') {
-                finish(flight.hitter, 'miss')
-              } else {
-                rallyRef.current += 1
-                const nextRally = rallyRef.current
+            if (flight.dropT !== null) {
+              flight.dropT += dt
+              if (flight.dropZ - 0.5 * GRAVITY * flight.dropT * flight.dropT <= 0) {
+                awardPoint(flight.hitter)
+              }
+            } else {
+              flight.elapsed += dt
 
-                if (nextRally >= MAX_RALLY) {
-                  finish(flight.hitter, 'miss')
+              if (
+                flight.netT !== null &&
+                !flight.netCounted &&
+                flight.elapsed >= flight.netT
+              ) {
+                flight.netCounted = true
+
+                const ballHeight = netHeightOf(flight.outcome)
+                const netHeight = NET_HEIGHT * input.getNetHeight()
+                if (ballHeight < netHeight) {
+                  netHitsRef.current[flight.hitter] += 1
+                  const ratio = flight.netT / flight.t1
+                  const side = flight.startY < 0 ? -1 : 1
+                  flight.dropX = flight.startX + (flight.bounceX - flight.startX) * ratio
+                  flight.dropY = side * 0.15
+                  flight.dropZ = ballHeight
+                  flight.dropT = 0
+                } else if (ballHeight - netHeight <= NEAR_MISS_CLEARANCE) {
+                  nearMissScoreRef.current += NEAR_MISS_SCORE
+                }
+              }
+
+              if (flight.dropT === null && flight.elapsed >= flight.t1 + flight.t2) {
+                if (flight.outcome === 'miss') {
+                  awardPoint(flight.hitter)
                 } else {
+                  rallyRef.current += 1
+                  const nextRally = rallyRef.current
                   const outcome = decideOutcome(nextRally)
                   flightRef.current = createFlight(
                     { x: flight.endX, y: flight.endY },
@@ -295,6 +390,14 @@ export const useGame = (coatRef: RefObject<HTMLDivElement | null>) => {
               }
             }
           }
+        }
+
+        const score =
+          Math.floor(gaugeRef.current * TECHNICAL_POINTS) + nearMissScoreRef.current
+        if (score > bestScoreRef.current) {
+          window.localStorage.setItem(BEST_SCORE_KEY, String(score))
+          bestScoreRef.current = score
+          setBestScore(score)
         }
 
         const currentFlight = flightRef.current ?? flight
@@ -309,11 +412,18 @@ export const useGame = (coatRef: RefObject<HTMLDivElement | null>) => {
             shadowX: projected.shadowX,
             shadowY: projected.shadowY,
             scale: projected.scale,
+            isFarSide: position.y > 0,
           },
           rally: rallyRef.current + 1,
           netHits: [netHitsRef.current[0], netHitsRef.current[1]],
+          points: [pointsRef.current[0], pointsRef.current[1]],
+          gamesWon: [gamesWonRef.current[0], gamesWonRef.current[1]],
+          gameNumber: Math.min(completedGamesRef.current + 1, MAX_MATCH_GAMES),
+          gauge: gaugeRef.current,
+          score,
+          bestScore: bestScoreRef.current,
           finished: finishedRef.current,
-          loser: loserRef.current,
+          winner: winnerRef.current,
           reason: reasonRef.current,
         })
       }
@@ -325,7 +435,7 @@ export const useGame = (coatRef: RefObject<HTMLDivElement | null>) => {
 
     frameId = requestAnimationFrame(loop)
     return () => cancelAnimationFrame(frameId)
-  }, [coatRef])
+  }, [coatRef, input])
 
   return { ...view }
 }
