@@ -1,27 +1,36 @@
 .volumeSlider{
     position: absolute;
-    left: 55vh;
+    left: 44vw;
     top: 32vh;
     appearance: none;
     -webkit-appearance: none;
-    width: 60vh;
+    width: 65vh;
     height: 5vh;
     background: #ccc;
     border-radius: 5;
+    z-index: 20;
 }
 
 .volumeText{
     position: absolute;
-    left: 13vh;
+    left: 26vw;
     top: 30vh;
     font-size: 6vh;
+}
+
+.gameVolumeText{
+    position: absolute;
+    left: 45vw;
+    top: 25vh;
+    font-size: 4vh;
+    width: 100vw;
 }
 
 .volumeSlider::-webkit-slider-thumb{
     appearance: none;
     -webkit-appearance: none;
 
-    width: 4vh;
+    width: 2vw;
     height: 8vh;
     background: #333;
     border-radius: 5px;
@@ -29,7 +38,7 @@
 }
 
 .volumeSlider::-moz-range-thumb{
-    width: 4vh;
+    width: 2vw;
     height: 8vh;
     border-radius: 5px;
     background: #333;
@@ -40,13 +49,16 @@
     position: fixed;
     inset: 0;
     background-color: rgba(0, 0, 0, 0.3);
+    z-index: 30;
 }
 
 .modalContent{
+    
+    padding: 3vh;
     position: absolute;
-    left: 13vh;
+    left: 25vw;
     top: 15vh;
-    width: 108vh;
+    width: 50vw;
     height: 70vh;
     background-color: rgb(255, 255, 255);
     font-size: 3vh;
@@ -54,18 +66,71 @@
 
 .closeButton{
     position: absolute;
-    left: 80vh;
+    left: 34vw;
     top: 60vh;
-    width: 15vh;
+    width: 12vw;
     height: 8vh;
     font-size: 2vw;
+    z-index: 20;
+}
+
+.gameCloseButton{
+    position: absolute;
+    left: 20vw;
+    top: 60vh;
+    width: 12vw;
+    height: 8vh;
+    font-size: 2vw;
+    z-index: 20;
 }
 
 .ruleButton{
     position: absolute;
-    left: 50vh;
+    left: 43vw;
     top: 65vh;
-    width: 30vh;
+    width: 15vw;
     height: 10vh;
     font-size: 5vh;
+    z-index: 20;
+}
+
+.gameMenu {
+    display: flex;
+    height: 100vh;
+    aspect-ratio: 4/3;
+    position: relative;
+    overflow: hidden;
+}
+
+.backWrapper {
+    position: absolute;
+    width: 100%;
+}
+
+.backWrapper img {
+    width: 100%;
+    display: block;
+    content: url("/src/assets/image/back.png");
+    transition: all 0.1s;
+    pointer-events: none;
+}
+
+.backWrapper:has(.backHitbox:hover) img {
+
+    content: url("/src/assets/image/back-ta.png");
+}
+
+.backHitbox {
+    position: absolute;
+    inset: 0;
+    z-index: 10;
+    background-color: rgba(255, 0, 0, 0.001);
+    clip-path: circle(10% at 12% 85%);
+}
+
+.gameVolume {
+    position: absolute;
+    left: -40vw;
+    top: -4vh;
+
 }
