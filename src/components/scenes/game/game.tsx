@@ -4,6 +4,8 @@ import './game.css'
 import { useGame } from '../../../hooks/useGame'
 import { useHeadInput } from '../../../recognition/useHeadInput'
 import netImage from '../../../assets/image/net.png'
+import allyBackImage from '../../../assets/image/ally_back.png'
+import enemyImage from '../../../assets/image/enemy3.png'
 import type { ResultState } from '../result/result'
 
 export const Game = () => {
@@ -12,6 +14,8 @@ export const Game = () => {
     const input = useHeadInput()
     const {
         ball,
+        ally,
+        enemy,
         started,
         start,
         cutIn,
@@ -65,6 +69,32 @@ export const Game = () => {
                 alt=""
                 style={{ transform: `translate(-50%, -45%) scaleY(${input.getNetHeight()})` }}
             />
+            {started && (
+                <>
+                    <div
+                        className="gamePlayerPosition"
+                        style={{ translate: `${ally.x}px ${ally.y}px` }}
+                    >
+                        <img
+                            className="gamePlayer"
+                            src={allyBackImage}
+                            alt=""
+                            style={{ scale: ally.scale }}
+                        />
+                    </div>
+                    <div
+                        className="gamePlayerPosition gameEnemyPosition"
+                        style={{ translate: `${enemy.x}px ${enemy.y}px` }}
+                    >
+                        <img
+                            className="gamePlayer"
+                            src={enemyImage}
+                            alt=""
+                            style={{ scale: enemy.scale }}
+                        />
+                    </div>
+                </>
+            )}
             <div
                 className="ball"
                 style={{

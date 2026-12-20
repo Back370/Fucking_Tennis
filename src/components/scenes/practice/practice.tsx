@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import './practice.css'
-import allyImage from '../../../assets/image/ally.png'
+import allyImage from '../../../assets/image/ally_front.png'
 import netImage from '../../../assets/image/net.png'
 import { useHeadInput } from '../../../recognition/useHeadInput'
 

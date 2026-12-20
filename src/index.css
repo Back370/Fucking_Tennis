@@ -1,4 +1,13 @@
+@font-face {
+  font-family: "Check&U"; /* 自分で好きな名前をつける */
+  src: url("./assets/CP\ and\ U-Fo.ttf") format("woff2");
+  font-style: normal;
+  font-weight: 1;
+  font-display: swap; /* 読み込み完了まで代替フォントを表示する設定 */
+}
+
 *{
+  font-family: "Check&U";
   padding: 0;
   margin: 0;
   box-sizing: border-box;
