@@ -31,6 +31,28 @@
   z-index: 1;
   pointer-events: none;
 }
+
+.gamePlayerPosition {
+  position: absolute;
+  z-index: 2;
+  top: 0;
+  left: 0;
+  width: 40%;
+  transform: translate(-50%, -58%);
+  pointer-events: none;
+}
+
+.gameEnemyPosition {
+  z-index: 0;
+}
+
+.gamePlayer {
+  display: block;
+  width: 100%;
+  height: auto;
+  transform-origin: 50% 58%;
+}
+
 .net-hint {
   position: absolute;
   left: 0;
@@ -41,12 +63,17 @@
 
 .gameHud {
   position: absolute;
-  left: 8px;
-  top: 8px;
-  right: 8px;
+  left: 12px;
+  top: 12px;
+  max-width: calc(100% - 48px);
+  padding: 10px 14px;
+  border: 1px solid rgba(255, 255, 255, 0.75);
+  border-radius: 8px;
+  background: rgba(0, 0, 0, 0.78);
   color: #fff;
-  font-size: 14px;
-  text-shadow: 0 1px 3px #000;
+  font-size: clamp(14px, 1.5vw, 18px);
+  font-weight: 700;
+  line-height: 1.55;
   z-index: 3;
   pointer-events: none;
 }
@@ -125,4 +152,82 @@
     width: 5vw;
     height: 10vh;
     font-size: 5vh;
+}
+
+.gameStartOverlay,
+.gameCutIn {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  background: rgba(0, 0, 0, 0.78);
+  color: #fff;
+  text-align: center;
+}
+
+.gameStartOverlay h1,
+.gameStartOverlay p,
+.gameCutIn p {
+  margin: 0;
+}
+
+.gameStartOverlay h1 {
+  font-size: clamp(24px, 4vw, 42px);
+}
+
+.gameStartOverlay p,
+.gameCutIn p {
+  font-size: clamp(16px, 2vw, 22px);
+}
+
+.gameStartButton {
+  margin-top: 8px;
+  padding: 12px 28px;
+  border: 0;
+  border-radius: 8px;
+  background: #ffd166;
+  color: #222;
+  cursor: pointer;
+  font: inherit;
+  font-size: clamp(16px, 2vw, 22px);
+  font-weight: 700;
+}
+
+.gameStartButton:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 3px;
+}
+
+.gameCutIn {
+  z-index: 6;
+  animation: gameCutInEnter 180ms ease-out both;
+}
+
+.gameCutInWinner {
+  color: #ffd166;
+  font-size: clamp(32px, 6vw, 64px);
+  line-height: 1;
+}
+
+.gameCutInScore {
+  display: flex;
+  align-items: center;
+  gap: clamp(10px, 2vw, 22px);
+  margin-top: 8px;
+  font-size: clamp(22px, 4vw, 40px);
+}
+
+@keyframes gameCutInEnter {
+  from {
+    opacity: 0;
+    transform: scale(1.05);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
 }

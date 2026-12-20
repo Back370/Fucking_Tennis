@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type RefObject } from 'react'
+import { useCallback, useEffect, useRef, useState, type RefObject } from 'react'
 import { useHeadEvent, useHeadInput } from '../recognition/useHeadInput'
 
 type Outcome = 'normal' | 'netIn' | 'lowShot' | 'miss'
@@ -46,8 +46,24 @@ type BallView = {
   isFarSide: boolean
 }
 
+type AllyView = {
+  x: number
+  y: number
+  scale: number
+}
+
+type GameCutIn = {
+  gamesWon: [number, number]
+  winner: PlayerId
+  gameNumber: number
+}
+
 type GameView = {
   ball: BallView
+  ally: AllyView
+  enemy: AllyView
+  started: boolean
+  cutIn: GameCutIn | null
   rally: number
   netHits: [number, number]
   points: [number, number]
@@ -66,14 +82,18 @@ const NET_HEIGHT = 0.914
 const HIT_HEIGHT = 1
 const FLIGHT_TIME = 1.2
 const MAX_RALLY = 20
+const POINT_PAUSE_DURATION = 1.5
+const GAME_CUT_IN_DURATION = 2
+const ALLY_MOVE_SPEED = 4.5
 const POINTS_TO_WIN = 4
 const MATCH_GAMES_TO_WIN = 2
 const MAX_MATCH_GAMES = 3
 const LOW_SHOT_PROBABILITY = 0.7
 const NET_IN_PROBABILITY: [number, number] = [0.05, 0.35]
 const GAUGE_THRESHOLD = 20
-const GAUGE_GAIN_FACTOR = 0.2
-const GAUGE_CHANGE_PER_SECOND = 2
+const GAUGE_GAIN_FACTOR = 0.1
+const LOW_NET_GAUGE_GAIN_PER_SECOND = 6
+const GAUGE_DECAY_PER_SECOND = 2
 const LOW_NET_GAUGE_THRESHOLD = 0.7
 const NEAR_MISS_CLEARANCE = 0.08
 const NEAR_MISS_SCORE = 10
@@ -225,6 +245,10 @@ export const useGame = (coatRef: RefObject<HTMLDivElement | null>) => {
   const input = useHeadInput()
   const [view, setView] = useState<GameView>({
     ball: { x: 0, y: 0, z: 0, shadowX: 0, shadowY: 0, scale: 1, isFarSide: false },
+    ally: { x: 0, y: 0, scale: 1 },
+    enemy: { x: 0, y: 0, scale: 1 },
+    started: false,
+    cutIn: null,
     rally: 1,
     netHits: [0, 0],
     points: [0, 0],
@@ -242,12 +266,20 @@ export const useGame = (coatRef: RefObject<HTMLDivElement | null>) => {
     const savedScore = Number(window.localStorage.getItem(BEST_SCORE_KEY))
     return Number.isFinite(savedScore) ? savedScore : 0
   })
+
   const flightRef = useRef<Flight | null>(null)
+  const allyPositionRef = useRef({ ...START_POSITION })
+  const enemyPositionRef = useRef({ x: START_POSITION.x, y: -START_POSITION.y })
   const rallyRef = useRef(0)
+  const pointPauseRemainingRef = useRef(0)
   const netHitsRef = useRef<[number, number]>([0, 0])
   const pointsRef = useRef<[number, number]>([0, 0])
   const gamesWonRef = useRef<[number, number]>([0, 0])
   const completedGamesRef = useRef(0)
+  const startedRef = useRef(false)
+  const cutInRef = useRef<GameCutIn | null>(null)
+  const cutInRemainingRef = useRef(0)
+  const pendingFinishRef = useRef<{ reason: GameOverReason; winner: PlayerId } | null>(null)
   const gaugeRef = useRef(0)
   const nearMissScoreRef = useRef(0)
   const bestScoreRef = useRef(bestScore)
@@ -255,8 +287,20 @@ export const useGame = (coatRef: RefObject<HTMLDivElement | null>) => {
   const winnerRef = useRef<PlayerId | null>(null)
   const reasonRef = useRef<GameOverReason | null>(null)
 
+  const start = useCallback(() => {
+    if (startedRef.current) return
+    startedRef.current = true
+    setView((current) => ({ ...current, started: true }))
+  }, [])
+
   useHeadEvent((event) => {
-    if (event.type !== 'move' || finishedRef.current) return
+    if (
+      event.type !== 'move' ||
+      !startedRef.current ||
+      pointPauseRemainingRef.current > 0 ||
+      cutInRef.current !== null ||
+      finishedRef.current
+    ) return
 
     const movementPercent = Math.min(1, Math.max(0, event.ratio)) * 100
     if (movementPercent > GAUGE_THRESHOLD) {
@@ -300,23 +344,33 @@ export const useGame = (coatRef: RefObject<HTMLDivElement | null>) => {
         pointsRef.current = [0, 0]
         completedGamesRef.current += 1
 
+        cutInRef.current = {
+          gamesWon: nextGamesWon,
+          winner,
+          gameNumber: completedGamesRef.current,
+        }
+        cutInRemainingRef.current = GAME_CUT_IN_DURATION
+
         if (
           nextGamesWon[winner] >= MATCH_GAMES_TO_WIN ||
           completedGamesRef.current >= MAX_MATCH_GAMES
         ) {
-          finish('matchComplete', winner)
-          return
+          pendingFinishRef.current = { reason: 'matchComplete', winner }
+        } else {
+          rallyRef.current = 0
+          const outcome = decideOutcome(0)
+          flightRef.current = createFlight(
+            START_POSITION,
+            getTarget(0, outcome),
+            outcome,
+            getHitter(0),
+          )
         }
+        return
       }
 
       rallyRef.current = 0
-      const outcome = decideOutcome(0)
-      flightRef.current = createFlight(
-        START_POSITION,
-        getTarget(0, outcome),
-        outcome,
-        getHitter(0),
-      )
+      pointPauseRemainingRef.current = POINT_PAUSE_DURATION
     }
 
     const loop = (now: number) => {
@@ -326,20 +380,54 @@ export const useGame = (coatRef: RefObject<HTMLDivElement | null>) => {
       const coat = coatRef.current
       const flight = flightRef.current
 
+      if (!startedRef.current) {
+        frameId = requestAnimationFrame(loop)
+        return
+      }
+
+      if (cutInRef.current) {
+        cutInRemainingRef.current -= dt
+        if (cutInRemainingRef.current > 0) {
+          frameId = requestAnimationFrame(loop)
+          return
+        }
+
+        cutInRef.current = null
+        if (pendingFinishRef.current) {
+          const pendingFinish = pendingFinishRef.current
+          pendingFinishRef.current = null
+          finish(pendingFinish.reason, pendingFinish.winner)
+        }
+      }
+
+      const pointPaused = pointPauseRemainingRef.current > 0
+      if (pointPaused) {
+        pointPauseRemainingRef.current = Math.max(0, pointPauseRemainingRef.current - dt)
+        if (pointPauseRemainingRef.current === 0) {
+          const outcome = decideOutcome(0)
+          flightRef.current = createFlight(
+            START_POSITION,
+            getTarget(0, outcome),
+            outcome,
+            getHitter(0),
+          )
+        }
+      }
+
       if (coat && flight) {
-        if (!finishedRef.current) {
+        if (!finishedRef.current && !pointPaused) {
           if (gaugeRef.current >= 100) {
             finish('caught', 1)
           } else {
             if (input.getNetHeight() < LOW_NET_GAUGE_THRESHOLD) {
               gaugeRef.current = Math.min(
                 100,
-                gaugeRef.current + GAUGE_CHANGE_PER_SECOND * dt,
+                gaugeRef.current + LOW_NET_GAUGE_GAIN_PER_SECOND * dt,
               )
             } else {
               gaugeRef.current = Math.max(
                 0,
-                gaugeRef.current - GAUGE_CHANGE_PER_SECOND * dt,
+                gaugeRef.current - GAUGE_DECAY_PER_SECOND * dt,
               )
             }
 
@@ -350,6 +438,17 @@ export const useGame = (coatRef: RefObject<HTMLDivElement | null>) => {
               }
             } else {
               flight.elapsed += dt
+
+              const receiverPosition =
+                flight.hitter === 1 ? allyPositionRef.current : enemyPositionRef.current
+              const deltaX = flight.endX - receiverPosition.x
+              const deltaY = flight.endY - receiverPosition.y
+              const distance = Math.hypot(deltaX, deltaY)
+              if (distance > 0) {
+                const step = Math.min(ALLY_MOVE_SPEED * dt, distance)
+                receiverPosition.x += (deltaX / distance) * step
+                receiverPosition.y += (deltaY / distance) * step
+              }
 
               if (
                 flight.netT !== null &&
@@ -403,6 +502,16 @@ export const useGame = (coatRef: RefObject<HTMLDivElement | null>) => {
         const currentFlight = flightRef.current ?? flight
         const position = positionAt(currentFlight)
         const projected = project(position, coat.clientWidth, coat.clientHeight)
+        const allyProjected = project(
+          { ...allyPositionRef.current, z: 0 },
+          coat.clientWidth,
+          coat.clientHeight,
+        )
+        const enemyProjected = project(
+          { ...enemyPositionRef.current, z: 0 },
+          coat.clientWidth,
+          coat.clientHeight,
+        )
 
         setView({
           ball: {
@@ -414,6 +523,18 @@ export const useGame = (coatRef: RefObject<HTMLDivElement | null>) => {
             scale: projected.scale,
             isFarSide: position.y > 0,
           },
+          ally: {
+            x: allyProjected.x,
+            y: allyProjected.y,
+            scale: allyProjected.scale,
+          },
+          enemy: {
+            x: enemyProjected.x,
+            y: enemyProjected.y,
+            scale: enemyProjected.scale,
+          },
+          started: startedRef.current,
+          cutIn: cutInRef.current,
           rally: rallyRef.current + 1,
           netHits: [netHitsRef.current[0], netHitsRef.current[1]],
           points: [pointsRef.current[0], pointsRef.current[1]],
@@ -437,5 +558,5 @@ export const useGame = (coatRef: RefObject<HTMLDivElement | null>) => {
     return () => cancelAnimationFrame(frameId)
   }, [coatRef, input])
 
-  return { ...view }
+  return { ...view, start }
 }
