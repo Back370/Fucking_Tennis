@@ -1,16 +1,38 @@
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import './setting.css';
 import { useContext, useState } from "react";
 import { SettingsContext } from "./settingContext";
 
-function VolumeSetting() {
+function Back() {
+    return(
+    <div className="gameMenu">
+            <div className="backWrapper">
+                <img src="/src/assets/image/back.png" />
+                <Link to="/menu" className="backHitbox"></Link>
+            </div>
+        </div>
+    )
+}
+
+
+export function VolumeSetting() {
+    const location = useLocation();
     const { volume, setVolume } = useContext(SettingsContext);
 
     return (
-        <div>
-            <p className="volumeText">音量：{volume}%</p>
-
+        <div className={
+            location.pathname === "/game"
+                ? "gameVolume"
+                : "settingVolume"
+        }>
+            
+            <p className={
+            location.pathname === "/game"
+                ? "gameVolumeText"
+                : "volumeText"
+            }>音量：{volume}%</p>
             <input
+            
                 className="volumeSlider"
                 type="range"
                 min="0"
@@ -19,23 +41,26 @@ function VolumeSetting() {
                 value={volume}
                 onChange={(e) => setVolume(Number(e.target.value))}
             />
+            
         </div>
     );
 }
 
-export const Setting = () => {
+export const RuleButton = () => {
     const [isRuleModal, setIsRuleModal] = useState<boolean>(false);
 
-    return (
+    return(
         <div>
-            <Link to="/menue">戻る</Link>
-            <VolumeSetting />
-            
-            <button className = "ruleButton" onClick={() => setIsRuleModal(true)}>
+        <button 
+        className = {
+            location.pathname === "/game"
+                ? "gameCloseButton"
+                : "closeButton"
+        }
+        onClick={() => setIsRuleModal(true)}>
                 ルール
             </button>
-
-            {isRuleModal && (
+        {isRuleModal && (
                 <div className="modal">
                     <div className="modalContent">
                         <h1>ルール説明</h1>
@@ -47,21 +72,28 @@ export const Setting = () => {
                             しかし、ネットが30％以上下がった状態だと、動かなくてもゲージが上がり続けます。</p>
                         <p>・1ゲーム4点、1試合で2ゲーム、最大3試合です。ゲームオーバーにならなければ次の試合に進めます。</p>
                         <p>・勝ち進むと球種が増え、球が速くなります。</p>
-                        <p></p>
-                        <p></p>
-                        <p></p>
-                        <p></p>
-                        <p></p>
-                        <p></p>
-                        <p></p>
-
-
-                        <button className = "closeButton" onClick={() => setIsRuleModal(false)}>
+                        <button 
+                        className = "closeButton" onClick={() => setIsRuleModal(false)}>
                             閉じる
                         </button>
                     </div>
                 </div>
             )}
+            </div>
+    )
+}
+export const Setting = () => {
+    
+
+    return (
+        <div>
+            <VolumeSetting />
+            <RuleButton />
+            <Back/>
+            
+            
+
+            
         </div>
     );
 };

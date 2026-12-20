@@ -117,3 +117,12 @@
   padding: 12px 20px;
   font-size: 18px;
 }
+
+.pauseButton {
+  position: absolute;
+    left: 63vw;
+    top: 5vh;
+    width: 5vw;
+    height: 10vh;
+    font-size: 5vh;
+}

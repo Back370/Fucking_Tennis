@@ -1,10 +1,41 @@
 import { useEffect, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
 import './game.css'
+import { useState } from "react";
 import { useGame } from '../../../hooks/useGame'
 import { useHeadInput } from '../../../recognition/useHeadInput'
 import netImage from '../../../assets/image/net.png'
 import type { ResultState } from '../result/result'
+
+import {RuleButton, VolumeSetting} from '../setting/setting.tsx'
+import '../setting/setting.css'
+
+ const PauseButton = () => {
+    const [isPauseModal, setIsPauseModal] = useState<boolean>(false);
+
+    return(
+        <div>
+
+
+        
+        <button className = "pauseButton" onClick={() => setIsPauseModal(true)}>
+            | |
+        </button>
+        {isPauseModal && (
+                <div className="modal">
+                    <div className="modalContent">
+                        <VolumeSetting/>
+                        <h1>ポーズ</h1>
+                        <button className = "closeButton" onClick={() => setIsPauseModal(false)}>
+                            閉じる
+                        </button>
+                        <RuleButton/>
+                    </div>
+                </div>
+            )}
+            </div>
+    )
+}
 
 export const Game = () => {
     const coatRef = useRef<HTMLDivElement>(null)
@@ -39,6 +70,13 @@ export const Game = () => {
 
     return (
         <div className="coat" ref={coatRef}>
+
+
+
+
+
+
+
             <div
                 className="shadow"
                 style={{ translate: `${ball.shadowX}px ${ball.shadowY}px`, scale: ball.scale }}
@@ -80,6 +118,8 @@ export const Game = () => {
                     style={{ height: `${gauge}%` }}
                 />
             </div>
+            <PauseButton/>
+
         </div>
     )
 }
